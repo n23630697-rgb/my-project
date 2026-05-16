@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title>メモ帳 - Section 1 再現</title>
+    <style>
+        /* ベース設定 */
+        body {
+            margin: 0;
+            font-family: sans-serif;
+            background-color: #d3d3d3;
+            /* 見本の背景グレー */
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* ヘッダー */
+        header {
+            background-color: #fff;
+            padding: 15px 25px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-bottom: 2px solid #bbb;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* サイドバー */
+        nav {
+            width: 200px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .btn-new {
+            background-color: #fff;
+            border: 1px solid #999;
+            padding: 8px;
+            border-radius: 20px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+
+        .nav-item {
+            font-size: 0.9rem;
+            color: #333;
+            text-decoration: none;
+            padding-left: 10px;
+        }
+
+        /* 一覧エリア */
+        .content {
+            flex: 1;
+            background-color: #fff;
+            margin: 20px;
+            padding: 20px;
+            border: 1px solid #bbb;
+            overflow-y: auto;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        /* メモカード */
+        .memo-card {
+            border-bottom: 1px solid #ccc;
+            padding: 15px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .memo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        /* タイトル：1行で省略 */
+        .memo-title {
+            font-weight: bold;
+            font-size: 1rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+            margin-right: 20px;
+        }
+
+        .memo-date {
+            font-size: 0.8rem;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        /* 本文：2行で省略 */
+        .memo-body {
+            font-size: 0.85rem;
+            color: #444;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.5;
+        }
+
+        .memo-footer {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .memo-category {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        /* セクション2専用のデザイン */
+        #section2 {
+            background-color: #d3d3d3;
+            /* 全体のグレー背景 */
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .edit-btn {
+            padding: 8px 25px;
+            border-radius: 20px;
+            border: 1px solid #999;
+            background: white;
+            cursor: pointer;
+        }
+
+        .detail-content-box {
+            background-color: white;
+            border: 1px solid #999;
+            padding: 30px;
+            min-height: 400px;
+            /* 見本のような縦長の白い枠 */
+            border-radius: 4px;
+        }
+
+        .detail-footer {
+            text-align: right;
+            margin-top: 10px;
+        }
+
+        .delete-link {
+            color: #e57373;
+            /* 薄い赤色 */
+            font-size: 0.8rem;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>メモ帳</header>
+
+    <div class="main-container" style="display: flex; height: 100vh;">
+
+        <!-- 左側：常に表示されるサイドバー -->
+        <nav style="width: 250px; background-color: #e0e0e0; padding: 20px; flex-shrink: 0;">
+            <button type="button" class="btn-new" onclick="showSection3()" style="width: 100%; border-radius: 20px; margin-bottom: 20px;">新規追加</button>
+
+          <a href="#" class="nav-item" onclick="showSection1()" style="display: block; margin-bottom: 10px;">一覧</a>
+            <a href="#" class="nav-item" style="display: block;">ユーザー情報</a>
+        </nav>
+
+
+        <!-- 右側：中身が切り替わるエリア -->
+        <main style="flex: 1; background-color: #f5f5f5; overflow-y: auto;">
+
+
+
+
+            <!-- 不要な「一覧」セクションは削除し、以下の詳細表示のみにします -->
+           <section id="section2" style="display: block; padding: 4px;">
+  <!-- タイトル・作成者・編集ボタンの横並びエリア -->
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+    <div>
+      <h2 id="detailTitle" style="margin: 0 0 10px 0; font-size: 1.8em;">タイトルタイトル</h2>
+      <div style="color: #666; font-size: 0.9em;">
+        <span id="detailUser" style="margin-right: 15px; font-weight: bold;">山田太郎</span>
+        <span id="detailCategory" style="margin-right: 15px;">プライベート</span>
+        <span id="detailDate">2024/01/01</span>
+      </div>
+    </div>
+    <!-- 編集ボタン -->
+    <button class="edit-btn" style="background: #fff; border: 1px solid #999; padding: 5px 15px; border-radius: 20px; cursor: pointer;">編集</button>
+  </div>
+
+  <!-- 本文が入る白い大きなボックス -->
+  <div id="detailBody" style="background: white; border: 1px solid #999; border-radius: 5px; padding: 30px; min-height: 300px; box-sizing: border-box; line-height: 1.6; white-space: pre-wrap;">
+    これはテストの文章です
+    改行できるようにしておいてください
+
+    これはテストの文章です
+  </div>
+
+  <!-- 右下に配置する削除ボタンエリア -->
+  <div style="text-align: right; margin-top: 15px;">
+    <a href="#" id="deleteMemoBtn" style="color: #ff4d4d; text-decoration: none; font-size: 0.9em; font-weight: bold;">このメモを削除する</a>
+  </div>
+</section>
+
+            <!-- ここからセクション1の本体（一覧画面） -->
+<section id="section1" style="display: block; padding: 40px;">
+  <h2 style="margin-bottom: 20px;">一覧</h2>
+
+  <!-- メモが並ぶ白いボックスエリア -->
+  <div id="memoListContainer" style="background: white; border: 1px solid #999; border-radius: 5px; padding: 30px;">
+    <!-- 最初はサンプルとして1つ表示させておきます -->
+    <div style="border-bottom: 1px solid #eee; padding: 15px 0; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h3 style="margin: 0 0 5px 0;">サンプルのタイトル</h3>
+        <p style="margin: 0; color: #666; font-size: 0.9em;">サンプルの本文がここに入ります...</p>
+      </div>
+      <!-- このボタンを押すと、セクション4（編集）が開くように紐付けます -->
+      <div style="text-align: right; font-size: 0.85em; color: #666;">
+  <div style="font-weight: bold; margin-bottom: 4px;">2026/05/15</div>
+  <div>プライベート</div>
+</div>
+
+    </div>
+  </div>
+
+  <!-- 新規追加画面（セクション3）へ行くためのボタン -->
+  <div style="text-align: right; margin-top: 20px;">
+    <button onclick="showSection3()" style="background: #333; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">+ 新規追加</button>
+  </div>
+</section>
+
+<!-- ここからセクション3の本体 -->
+<section id="section3" style="display: none; padding: 40px;">
+    <h2 style="margin-bottom: 20px;">新規追加</h2>
+
+    <div style="background: white; border: 1px solid #999; border-radius: 5px; padding: 30px; box-sizing: border-box;">
+        <p style="margin: 0 0 10px 0; font-weight: bold;">タイトル</p>
+        <!-- ここに id="titleInput" をつける -->
+        <input type="text" id="titleInput" oninput="checkInputs()" placeholder="タイトルを入力してください" style="width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 4px;">
+
+        <p style="margin: 0 0 10px 0; font-weight: bold;">本文</p>
+        <!-- ここに id="bodyInput" をつける -->
+        <textarea id="bodyInput" oninput="checkInputs()" placeholder="内容を入力してください" style="width: 100%; min-height: 300px; padding: 10px; border: 1px solid #ccc; border-radius: 4px; resize: vertical;"></textarea>
+    <p style="margin: 20px 0 10px 0; font-weight: bold;">カテゴリ</p>
+<select id="categoryInput" style="width: 100%; padding: 10px; border: 1px solid #999; border-radius: 5px;">
+  <option value="プライベート">プライベート</option>
+  <option value="仕事">仕事</option>
+</select>
+
+    </div>
+
+    <div style="text-align: right; margin-top: 20px;">
+        <!-- ここに id="addBtn" をつける -->
+        <button id="addBtn" onclick="showSection1()" disabled style="background: #ccc; color: white; border: none; border-radius: 50px; padding: 10px 40px; cursor: not-allowed; font-weight: bold;">追加</button>
+    </div>
+</section>
+<!-- セクション4：編集画面（最初は非表示にしておく） -->
+<section id="section4" style="display: none; padding: 40px;">
+    <h2 style="margin-bottom: 20px;">メモ編集</h2>
+
+    <div style="background: white; border: 1px solid #999; border-radius: 5px; padding: 30px;">
+        <!-- 1. タイトル入力欄 -->
+        <p style="margin: 0 0 10px 0; font-weight: bold;">タイトル</p>
+        <input type="text" id="edit-title" placeholder="タイトルを入力してください" style="width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
+
+        <!-- 2. 本文入力欄 -->
+        <p style="margin: 0 0 10px 0; font-weight: bold;">本文</p>
+        <textarea id="edit-content" placeholder="内容を入力してください" style="width: 100%; height: 150px; padding: 10px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; resize: vertical;"></textarea>
+
+        <!-- 3. カテゴリー選択欄 -->
+        <p style="margin: 0 0 10px 0; font-weight: bold;">カテゴリー</p>
+        <select id="edit-category" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; background: white;">
+            <option value="プライベート">プライベート</option>
+            <option value="仕事">仕事</option>
+        </select>
+    </div>
+
+    <!-- 右下の更新ボタン -->
+    <div style="text-align: right; margin-top: 20px;">
+        <button id="updateBtn" onclick="showSection1()" style="background: #333; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">
+            更新
+        </button>
+    </div>
+</section>
+
+
+
+
+        </main>
+    </div>
+
+    </div>
+    <script>
+        function showSection2() {
+            // 1. セクション1（一覧）を完全に隠す
+            const section1 = document.getElementById('section1');
+            if (section1) {
+                section1.style.setProperty('display', 'none', 'important');
+            }
+
+            // 2. セクション2（詳細）を表示する
+            const section2 = document.getElementById('section2');
+            if (section2) {
+                section2.style.setProperty('display', 'block', 'important');
+            }
+
+            // 3. もし一番上の「メモ帳」という白いヘッダーも消したい場合はここに追加
+            // document.querySelector('header').style.display = 'none';
+        }
+
+  // すべてのセクションを非表示にする関数
+function hideAllSections() {
+    const sec1 = document.getElementById('section1');
+    const sec2 = document.getElementById('section2');
+    const sec3 = document.getElementById('section3');
+
+    // 要素が存在する場合のみ、非表示（none）にする
+    if (sec1) sec1.style.display = 'none';
+    if (sec2) sec2.style.display = 'none';
+    if (sec3) sec3.style.display = 'none';
+}
+
+// セクション1（一覧ページ）を表示する
+function showSection1() {
+    hideAllSections();
+    const sec1 = document.getElementById('section1');
+    if (sec1) sec1.style.display = 'block';
+
+    // --- ここからカテゴリ追加と一覧反映の処理 ---
+    // 1. セクション3の入力値を取得
+    const title = document.getElementById('titleInput').value;
+    const body = document.getElementById('bodyInput').value;
+    const category = document.getElementById('categoryInput').value;
+
+    // 2. セクション1の一覧用HTMLを組み立てる
+    const memoList = document.querySelector('#section1 .memo-list') || document.querySelector('#section1'); // 一覧の親要素を取得
+
+    if (memoList && title) { // タイトルが入力されている場合のみ追加
+        const newMemoHTML = `
+            <div style="background: white; padding: 15px; margin-bottom: 10px; border-radius: 5px; border: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h3 style="margin: 0 0 5px 0;">${title}</h3>
+                    <p style="margin: 0; color: #666; font-size: 14px;">${body}</p>
+                </div>
+                <div style="background: #eee; padding: 5px 10px; border-radius: 3px; font-size: 12px; font-weight: bold;">
+                    ${category}
+                </div>
+            </div>
+        `;
+
+        // セクション1のコンテンツ部分（またはボタンの下など）に挿入
+        memoList.insertAdjacentHTML('beforeend', newMemoHTML);
+
+        // 3. 次回のためにセクション3の入力を空にする
+        document.getElementById('titleInput').value = '';
+        document.getElementById('bodyInput').value = '';
+        document.getElementById('categoryInput').value = 'プライベート';
+        if (typeof checkInputs === 'function') checkInputs(); // ボタンの活性化状態をリセット
+    }
+}
+
+
+// セクション2（詳細ページ）を表示する
+function showSection2() {
+    hideAllSections();
+    const sec2 = document.getElementById('section2');
+    if (sec2) sec2.style.display = 'block';
+}
+// 「一覧」ボタンをクリックしたときにセクション1を表示する設定
+// ※HTML側の「一覧」ボタンに id="btn-list" が付いている前提です
+const btnList = document.getElementById('btn-list');
+if (btnList) {
+    btnList.addEventListener('click', showSection1);
+}
+
+
+// セクション3（新規作成ページ）を表示する
+function showSection3() {
+    hideAllSections();
+    const sec3 = document.getElementById('section3');
+    if (sec3) sec3.style.display = 'block';
+}
+[]
+
+function checkInputs() {
+    const title = document.getElementById('titleInput').value;
+    const body = document.getElementById('bodyInput').value;
+    const addBtn = document.getElementById('addBtn');
+
+    if (title.trim() !== "" && body.trim() !== "") {
+        addBtn.disabled = false;
+        addBtn.style.background = "#333";
+        addBtn.style.cursor = "pointer";
+    } else {
+        addBtn.disabled = true;
+        addBtn.style.background = "#ccc";
+        addBtn.style.cursor = "not-allowed";
+    }
+}
+</script>
+</script> <!-- 299行目あたりの閉じタグのすぐ下から -->
+
+
+
+
+
+<script>
+// --- 1. データの準備と読み込み ---
+// メモデータを保存する配列（LocalStorageから読み込むか、無ければ空っぽでスタート）
+let memoList = JSON.parse(localStorage.getItem('memoData')) || [];
+
+// 画面を開いたときに自動で一覧を表示する
+window.onload = function() {
+    renderMemoList();
+    showSection1();
+};
+
+// すべてのセクションを一旦隠す共通の命令
+function hideAllSections() {
+    const sections = ['section1', 'section2', 'section3', 'section4'];
+    sections.forEach(id => {
+        const sec = document.getElementById(id);
+        if (sec) sec.style.display = 'none';
+    });
+}
+
+// 今日の日付を「YYYY/MM/DD」形式で取得する命令
+function getTodayDate() {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    return `${yyyy}/${mm}/${dd}`;
+}
+
+
+// --- 2. 各セクションへの画面切り替え命令 ---
+
+// セクション1（一覧）を表示する
+function showSection1() {
+    hideAllSections();
+    const sec = document.getElementById('section1');
+    if (sec) sec.style.display = 'block';
+    renderMemoList(); // 画面が戻るたびに一覧を新しく作り直す
+}
+
+// セクション2（詳細画面）を表示する
+function showSection2(id) {
+    hideAllSections();
+    const sec = document.getElementById('section2');
+    if (sec) sec.style.display = 'block';
+
+    // クリックされたメモのデータを特定する
+    const memo = memoList.find(m => m.id === id);
+    if (memo) {
+        // 詳細画面の要素（HTML側に対応するidがある前提）に文字をセット
+        // ※詳細画面のHTML要素に id="detailTitle" などをつけておいてください
+        if(document.getElementById('detailTitle')) document.getElementById('detailTitle').innerText = memo.title;
+        if(document.getElementById('detailBody')) document.getElementById('detailBody').innerText = memo.body;
+
+        // 編集ボタンを押したときにセクション4へ進めるようにidを仕込む
+        const editBtn = sec.querySelector('button');
+        if (editBtn) {
+            editBtn.onclick = function() { showSection4(memo.id); };
+        }
+    }
+}
+
+// セクション3（新規追加）を表示する
+function showSection3() {
+    hideAllSections();
+    const sec = document.getElementById('section3');
+    if (sec) sec.style.display = 'block';
+
+    // フォームの中身を空っぽにリセットする
+    if(document.getElementById('titleInput')) document.getElementById('titleInput').value = '';
+    if(document.getElementById('bodyInput')) document.getElementById('bodyInput').value = '';
+}
+
+// セクション4（編集画面）を表示する
+function showSection4(id) {
+    hideAllSections();
+    const sec = document.getElementById('section4');
+    if (sec) sec.style.display = 'block';
+
+    const memo = memoList.find(m => m.id === id);
+    if (memo) {
+               // 元々入っていたデータを入力欄に自動でセットする
+        if(document.getElementById('edit-title')) document.getElementById('edit-title').value = memo.title;
+        if(document.getElementById('edit-content')) document.getElementById('edit-content').value = memo.body;
+        if(document.getElementById('edit-category')) document.getElementById('edit-category').value = memo.category || 'プライベート';
+
+        // 更新ボタン（例：id="updateBtn"）を押したときの処理
+        const updateBtn = document.getElementById('updateBtn') || sec.querySelector('button:last-of-type');
+        if (updateBtn) {
+            updateBtn.onclick = function () {
+                // データを書き換える
+                memo.title = document.getElementById('edit-title').value;
+                memo.body = document.getElementById('edit-content').value;
+                memo.category = document.getElementById('edit-category').value;
+                memo.date = getTodayDate(); // ★ここで編集した当日の日付に更新される
+
+
+                // データを保存して一覧へ戻る
+                localStorage.setItem('memoData', JSON.stringify(memoList));
+                showSection1();
+            };
+        }
+    }
+}
+
+
+// --- 3. データを元に一覧画面（セクション1）を自動で作る命令 ---
+function renderMemoList() {
+    const container = document.getElementById('memoListContainer');
+    if (!container) return;
+
+    // 一旦中身をリセット
+    container.innerHTML = '';
+
+    if (memoList.length === 0) {
+        container.innerHTML = '<p style="padding:15px; color:#999;">メモはありません</p>';
+        return;
+    }
+
+    // 保存されているメモを1つずつループしてHTMLを作っていく
+    memoList.forEach(memo => {
+        const item = document.createElement('div');
+        item.style.cssText = "border-bottom: 1px solid #eee; padding: 15px 0; display: flex; justify-content: space-between; cursor: pointer;";
+
+        // メモ枠をクリックしたら詳細画面（セクション2）に飛ぶ
+        item.onclick = function() { showSection2(memo.id); };
+
+        item.innerHTML = `
+            <div>
+                <h3 style="margin: 0 0 5px 0;">${memo.title}</h3>
+                <p style="margin: 0; color: #666; font-size: 0.9om;">${memo.body.substring(0, 20)}...</p>
+            </div>
+            <div style="text-align: right; font-size: 0.85em; color: #666;">
+                <div style="font-weight: bold; margin-bottom: 4px;">${memo.date}</div>
+                <div>${memo.category || 'プライベート'}</div>
+            </div>
+        `;
+        container.appendChild(item);
+    });
+}
+
+
+// --- 4. 新規追加画面（セクション3）で「追加」ボタンを押したときの処理 ---
+// セクション3の追加ボタン（id="addBtn"）のonClickイベントを登録
+document.addEventListener('DOMContentLoaded', () => {
+    const addBtn = document.getElementById('addBtn');
+    if (addBtn) {
+        addBtn.onclick = function() {
+            const titleVal = document.getElementById('titleInput').value;
+            const bodyVal = document.getElementById('bodyInput').value;
+
+            // 新しいメモオブジェクトを作る
+            const newMemo = {
+                id: Date.now(), // 被らないIDを自動生成
+                title: titleVal,
+                body: bodyVal,
+                date: getTodayDate(), // ★新規作成した当日の日付をセット
+                category: "プライベート" // ラジオボタンやセレクトボックスがあればその値を連動させられます
+            };
+
+            // 配列に追加してLocalStorageに保存
+            memoList.push(newMemo);
+            localStorage.setItem('memoData', JSON.stringify(memoList));
+
+            // 一覧へ戻る
+            showSection1();
+        };
+    }
+});
+
+
+</script>
+</body>
+
+</html>
