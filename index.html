@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja"xmlns:th="http://thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
@@ -226,21 +226,29 @@
   <h2 style="margin-bottom: 20px;">一覧</h2>
 
   <!-- メモが並ぶ白いボックスエリア -->
-  <div id="memoListContainer" style="background: white; border: 1px solid #999; border-radius: 5px; padding: 30px;">
-    <!-- 最初はサンプルとして1つ表示させておきます -->
-    <div style="border-bottom: 1px solid #eee; padding: 15px 0; display: flex; justify-content: space-between; align-items: center;">
-      <div>
-        <h3 style="margin: 0 0 5px 0;">サンプルのタイトル</h3>
-        <p style="margin: 0; color: #666; font-size: 0.9em;">サンプルの本文がここに入ります...</p>
-      </div>
-      <!-- このボタンを押すと、セクション4（編集）が開くように紐付けます -->
-      <div style="text-align: right; font-size: 0.85em; color: #666;">
-  <div style="font-weight: bold; margin-bottom: 4px;">2026/05/15</div>
-  <div>プライベート</div>
+ <div id="memoListContainer" style="background-color: white;">
+    <!-- メモが空の場合の表示 -->
+    <p th:if="${#lists.isEmpty(memos)}" style="padding:15px; color:#999; margin:0;">
+        メモがありません。
+    </p>
+
+    <!-- メモがある場合にJavaのデータを1つずつループ出力 -->
+    <div th:each="memo : ${memos}"
+         th:onclick="|showSection2('${memo.id}')|"
+         style="border-bottom: 1px solid #eee; padding: 10px; cursor: pointer;">
+        <div>
+            <!-- th:text でJavaのデータを埋め込む -->
+            <h3 th:text="${memo.title}" style="margin: 0 0 5px 0;">サンプルタイトル</h3>
+            <p th:text="${memo.body}" style="margin: 0; color: #666; font-size: 0.9em;">サンプル本文</p>
+        </div>
+        <div style="text-align: right; font-size: 0.85em;">
+            <div th:text="${memo.category != null ? memo.category : 'プライベート'}" style="font-weight: bold; margin-bottom: 4px;">
+                プライベート
+            </div>
+        </div>
+    </div>
 </div>
 
-    </div>
-  </div>
 
   <!-- 新規追加画面（セクション3）へ行くためのボタン -->
   <div style="text-align: right; margin-top: 20px;">
@@ -249,30 +257,38 @@
 </section>
 
 <!-- ここからセクション3の本体 -->
-<section id="section3" style="display: none; padding: 40px;">
+<section id="section3" style="display: none;">
     <h2 style="margin-bottom: 20px;">新規追加</h2>
 
-    <div style="background: white; border: 1px solid #999; border-radius: 5px; padding: 30px; box-sizing: border-box;">
-        <p style="margin: 0 0 10px 0; font-weight: bold;">タイトル</p>
-        <!-- ここに id="titleInput" をつける -->
-        <input type="text" id="titleInput" oninput="checkInputs()" placeholder="タイトルを入力してください" style="width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 4px;">
+    <!-- ここからformタグを開始：Javaの送信先URLを指定します -->
+    <form th:action="@{/memos/add}" method="post">
 
-        <p style="margin: 0 0 10px 0; font-weight: bold;">本文</p>
-        <!-- ここに id="bodyInput" をつける -->
-        <textarea id="bodyInput" oninput="checkInputs()" placeholder="内容を入力してください" style="width: 100%; min-height: 300px; padding: 10px; border: 1px solid #ccc; border-radius: 4px; resize: vertical;"></textarea>
-    <p style="margin: 20px 0 10px 0; font-weight: bold;">カテゴリ</p>
-<select id="categoryInput" style="width: 100%; padding: 10px; border: 1px solid #999; border-radius: 5px;">
-  <option value="プライベート">プライベート</option>
-  <option value="仕事">仕事</option>
-</select>
+        <div style="background: white; padding: 15px; border-radius: 5px;">
+            <p style="margin: 0 0 10px 0;">タイトル</p>
+            <!-- Java側で受け取るために name="title" を追加 -->
+            <input type="text" id="titleInput" name="title" oninput="checkInputs()" style="width: 100%; padding: 8px; margin-bottom: 15px;">
 
-    </div>
+            <p style="margin: 0 0 10px 0;">本文</p>
+            <!-- Java側で受け取るために name="body" を追加 -->
+            <textarea id="bodyInput" name="body" oninput="checkInputs()" style="width: 100%; height: 100px; padding: 8px; margin-bottom: 15px;"></textarea>
 
-    <div style="text-align: right; margin-top: 20px;">
-        <!-- ここに id="addBtn" をつける -->
-        <button id="addBtn" onclick="showSection1()" disabled style="background: #ccc; color: white; border: none; border-radius: 50px; padding: 10px 40px; cursor: not-allowed; font-weight: bold;">追加</button>
-    </div>
+            <p style="margin: 20px 0 10px 0;">カテゴリ</p>
+            <!-- Java側で受け取るために name="category" を追加 -->
+            <select id="categoryInput" name="category" style="width: 100%; padding: 8px;">
+                <option value="プライベート">プライベート</option>
+                <option value="仕事">仕事</option>
+            </select>
+        </div>
+
+        <!-- 279行目〜282行目のボタンエリアをformの内側に移動しました -->
+        <div style="text-align: right; margin-top: 20px;">
+            <!-- type="submit" に変更し、Javaへ送信できるようにしています -->
+            <button type="submit" id="addBtn" style="padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">追加</button>
+        </div>
+
+    </form> <!-- ここでformを閉じます -->
 </section>
+
 <!-- セクション4：編集画面（最初は非表示にしておく） -->
 <section id="section4" style="display: none; padding: 40px;">
     <h2 style="margin-bottom: 20px;">メモ編集</h2>
@@ -426,13 +442,12 @@ function checkInputs() {
 <script>
 // --- 1. データの準備と読み込み ---
 // メモデータを保存する配列（LocalStorageから読み込むか、無ければ空っぽでスタート）
-let memoList = JSON.parse(localStorage.getItem('memoData')) || [];
+// let memoList = JSON.parse(localStorage.getItem(...)); ←不要になったので削除またはコメントアウト
+let memoList = []; // エラーを防ぐために、空の配列として初期化だけ残しておきます
 
-// 画面を開いたときに自動で一覧を表示する
-window.onload = function() {
-    renderMemoList();
-    showSection1();
-};
+// 画面を開いたときに自動で一覧画面を表示する
+
+
 
 // すべてのセクションを一旦隠す共通の命令
 function hideAllSections() {
